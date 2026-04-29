@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignReveng</title>
+    <link rel="preload" href="/static/fonts/SSFBreakthrough.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: "Actay Wide";
+        src:
+          url("/static/fonts/ActayWide.woff2") format("woff2"),
+          url("/static/fonts/ActayWide.woff") format("woff");
+        font-style: normal;
+        font-weight: 400 800;
+        font-display: swap;
+      }
+
+      :root {
+        --primary: #46afe6;
+        --primary-glow: rgba(70, 175, 230, 0.35);
+        --primary-soft: rgba(70, 175, 230, 0.12);
+        --primary-hover: #5ec4f9;
+        --bg-deep: #0a0e1a;
+        --bg-surface: #111827;
+        --bg-card: rgba(17, 24, 39, 0.85);
+        --bg-elevated: rgba(30, 41, 59, 0.6);
+        --border: rgba(255, 255, 255, 0.1);
+        --border-hover: rgba(70, 175, 230, 0.5);
+        --text: #f0f9ff;
+        --text-muted: #94a3b8;
+        --text-secondary: #64748b;
+        --success: #34d399;
+        --error: #f87171;
+        --warning: #fbbf24;
+        --radius: 20px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+        --font: "Actay Wide", -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", Roboto, sans-serif;
+        --ease: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+
+      body {
+        font-family: var(--font);
+        background: var(--bg-deep);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hidden { display: none !important; }
+
+      /* ===== ANIMATED BACKGROUND ===== */
+      .bg-layer {
+        position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      }
+
+      .bg-grid {
+        position: absolute; inset: 0;
+        background-image:
+          linear-gradient(rgba(70,175,230,0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(70,175,230,0.05) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
+
+      .bg-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.5;
+        animation: blobFloat 20s ease-in-out infinite alternate;
+      }
+      .blob-1 {
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(70,175,230,0.25), transparent 70%);
+        top: -10%; left: -5%;
+        animation-duration: 25s;
+      }
+      .blob-2 {
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(70,175,230,0.18), transparent 70%);
+        bottom: -5%; right: -5%;
+        animation-duration: 22s; animation-delay: -8s;
+      }
+      .blob-3 {
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(70,140,230,0.15), transparent 70%);
+        top: 50%; left: 60%;
+        animation-duration: 28s; animation-delay: -15s;
+      }
+
+      @keyframes blobFloat {
+        0%   { transform: translate(0, 0) scale(1); }
+        33%  { transform: translate(40px, -30px) scale(1.05); }
+        66%  { transform: translate(-20px, 20px) scale(0.95); }
+        100% { transform: translate(30px, -10px) scale(1.02); }
+      }
+
+      .particles {
+        position: absolute; inset: 0;
+      }
+      .particle {
+        position: absolute;
+        width: 3px; height: 3px;
+        background: var(--primary);
+        border-radius: 50%;
+        opacity: 0;
+        animation: particleFloat linear infinite;
+      }
+      @keyframes particleFloat {
+        0%   { opacity: 0; transform: translateY(100vh) scale(0); }
+        10%  { opacity: 0.6; }
+        90%  { opacity: 0.6; }
+        100% { opacity: 0; transform: translateY(-20vh) scale(1); }
+      }
+
+      /* ===== SPLASH ===== */
+      .splash {
+        position: fixed; inset: 0;
+        background: var(--bg-deep);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+      }
+      .splash--hold { opacity: 1; transform: scale(1); }
+      .splash:not(.splash--hold) { opacity: 0; transform: scale(1.05); pointer-events: none; }
+      .loader-core {
+        position: relative; width: 80px; height: 80px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .loader-ring {
+        position: absolute; inset: 0;
+        border: 3px solid transparent;
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+      .loader-logo { width: 30px; height: 30px; object-fit: contain; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* ===== APP CONTENT ===== */
+      .app-content {
+        position: relative; z-index: 1;
+        opacity: 0; transform: translateY(20px);
+        transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+        padding: clamp(2rem, 5vw, 3rem) 1.5rem clamp(3rem, 8vw, 5rem);
+      }
+      .app-content.is-visible { opacity: 1; transform: translateY(0); }
+      .container { width: 100%; max-width: 760px; margin: 0 auto; }
+
+      /* ===== HERO ===== */
+      .hero { text-align: center; margin-bottom: 2.5rem; }
+      
+      .hero h1 {
+        font-size: clamp(2.2rem, 6vw, 3rem);
+        font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+        color: var(--text);
+        margin-bottom: 0.9rem;
+      }
+      .subtitle { color: var(--text-muted); font-size: clamp(1rem, 2.5vw, 1.1rem); max-width: 500px; margin: 0 auto; line-height: 1.6; }
+
+      /* ===== MAIN CARD ===== */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: clamp(1.75rem, 4vw, 2.5rem);
+        box-shadow: 0 25px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+      }
+
+      /* Preset Section */
+      .preset-section {
+        margin-bottom: 2.4rem;
+      }
+      .preset-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.7rem;
+        padding: 0.95rem 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(70,175,230,0.25);
+        background: rgba(0, 0, 0, 0.2);
+        color: var(--text);
+        cursor: pointer;
+        transition: all 0.2s var(--ease);
+      }
+      .preset-toggle:hover {
+        border-color: rgba(70,175,230,0.5);
+        background: rgba(70,175,230,0.08);
+      }
+      .preset-toggle-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .preset-toggle-left svg {
+        width: 18px;
+        height: 18px;
+        stroke: var(--primary);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .preset-toggle-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .preset-toggle-arrow {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.2s var(--ease);
+      }
+      .preset-panel {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: max-height 0.25s var(--ease), opacity 0.2s var(--ease);
+      }
+      .preset-section.open .preset-panel {
+        max-height: 260px;
+        opacity: 1;
+        margin-top: 0.7rem;
+      }
+      .preset-section.open .preset-toggle-arrow {
+        transform: rotate(180deg);
+      }
+      .preset-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+      .preset-btn {
+        border: 1px solid rgba(70,175,230,0.28);
+        background: rgba(255,255,255,0.02);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.86rem;
+        cursor: pointer;
+        transition: all 0.2s var(--ease);
+      }
+      .preset-btn:hover {
+        border-color: rgba(70,175,230,0.6);
+        background: rgba(70,175,230,0.14);
+      }
+      .preset-btn.active {
+        color: #fff;
+        background: rgba(70,175,230,0.26);
+        border-color: rgba(70,175,230,0.65);
+        box-shadow: 0 0 0 1px rgba(70,175,230,0.15) inset;
+      }
+
+      /* ===== STEPS LAYOUT ===== */
+      .step-row {
+        display: flex;
+        gap: 1.5rem;
+        position: relative;
+        margin-bottom: 2.5rem;
+      }
+      .step-row:last-of-type {
+        margin-bottom: 0;
+      }
+
+      .step-left {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+        width: 50px;
+        padding-top: 0.2rem;
+        position: relative;
+      }
+
+      /* ===== VERTICAL CONNECTOR LINE ===== */
+      .step-left::after {
+        content: '';
+        position: absolute;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: calc(100% + 90px);
+        background: linear-gradient(to bottom, var(--primary) 0%, rgba(70,175,230,0.4) 60%, transparent 100%);
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      /* Убираем линию у последнего шага */
+      .step-row--final .step-left::after {
+        display: none;
+      }
+
+      .step-number-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #3a9bd5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: white;
+        box-shadow: 0 4px 15px var(--primary-glow);
+        border: 2px solid rgba(70,175,230,0.3);
+        flex-shrink: 0;
+        position: relative;
+        z-index: 2;
+      }
+
+      .step-content {
+        flex: 1;
+        min-width: 0;
+        padding-top: 0.2rem;
+      }
+
+      .step-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+      }
+      .step-header h2 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--text);
+      }
+      .step-tag {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(248,113,113,0.15);
+        color: var(--error);
+        border: 1px solid rgba(248,113,113,0.25); 
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+      }
+      .step-tag.optional {
+        background: rgba(70,175,230,0.15);
+        color: var(--primary);
+        border: 1px solid rgba(70,175,230,0.3);
+      }
+
+      /* Upload zones */
+      .upload-zone {
+        position: relative;
+        border: 2px dashed rgba(70,175,230,0.3);
+        border-radius: var(--radius-md);
+        padding: 2rem 1.5rem;
+        text-align: center;
+        transition: all 0.3s var(--ease);
+        cursor: pointer;
+        background: var(--bg-elevated);
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .upload-zone:hover,
+      .upload-zone.dragover {
+        border-color: var(--primary);
+        background: rgba(70,175,230,0.08);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px var(--primary-glow);
+      }
+      .upload-zone-icon {
+        width: 56px; height: 56px; 
+        margin: 0 auto 1.25rem;
+        color: var(--primary);
+        transition: all 0.3s var(--ease);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary-soft);
+        border-radius: var(--radius-sm);
+      }
+      .upload-zone:hover .upload-zone-icon { 
+        transform: translateY(-3px);
+        background: var(--primary);
+        color: white;
+      }
+      .upload-zone-icon svg { 
+        width: 28px; 
+        height: 28px; 
+        stroke: currentColor; 
+        fill: none; 
+        stroke-width: 2; 
+        stroke-linecap: round; 
+        stroke-linejoin: round; 
+      }
+      .upload-zone-label { 
+        font-size: 1.05rem; 
+        font-weight: 600; 
+        margin-bottom: 0.5rem;
+        color: var(--text);
+      }
+      .upload-zone-hint { 
+        font-size: 0.9rem; 
+        color: var(--text-muted);
+        margin-bottom: 0.75rem;
+      }
+      .upload-zone-ext {
+        display: inline-block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.8rem; 
+        color: var(--primary);
+        background: var(--primary-soft); 
+        padding: 0.3rem 0.75rem; 
+        border-radius: 8px;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+      }
+      .upload-zone-name {
+        font-size: 0.9rem; 
+        color: var(--primary);
+        font-weight: 500; 
+        min-height: 1.3em;
+        word-break: break-all;
+        max-width: 100%;
+      }
+      .file-hidden { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+      /* Compact grid for cert & provision */
+      .compact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+      }
+      @media (max-width: 640px) {
+        .compact-grid { grid-template-columns: 1fr; }
+      }
+      .compact-step .upload-zone {
+        min-height: 240px;
+        padding: 1.75rem 1.25rem;
+      }
+
+      /* Buttons */
+      .btn-select {
+        margin-top: 1rem;
+        padding: 0.7rem 1.5rem;
+        background: rgba(70,175,230,0.15);
+        color: var(--primary);
+        border: 1px solid rgba(70,175,230,0.3);
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s var(--ease);
+        width: 100%;
+      }
+      .btn-select:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px var(--primary-glow);
+      }
+
+      /* Password Section (Step 3) */
+      .password-wrapper {
+        width: 100%;
+      }
+      .password-wrapper input[type="password"] {
+        width: 100%; 
+        padding: 1rem 1.25rem;
+        background: var(--bg-elevated);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text); 
+        font-family: var(--font); 
+        font-size: 1rem;
+        transition: all 0.3s var(--ease);
+      }
+      .password-wrapper input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-glow);
+        background: rgba(70,175,230,0.05);
+      }
+      .password-wrapper input::placeholder { 
+        color: var(--text-secondary); 
+      }
+
+      /* Submit button */
+      .submit-section { 
+        margin-top: 2.5rem; 
+      }
+      .btn-submit {
+        width: 100%; 
+        padding: 1.25rem;
+        background: linear-gradient(135deg, var(--primary), #3a9bd5);
+        color: white;
+        font-weight: 700; 
+        font-size: 1.1rem;
+        border: none; 
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: all 0.3s var(--ease);
+        box-shadow: 0 6px 24px var(--primary-glow);
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-submit::before {
+        content: "";
+        position: absolute; 
+        inset: 0;
+        background: linear-gradient(135deg, transparent, rgba(255,255,255,0.2), transparent);
+        transform: translateX(-100%);
+        transition: transform 0.6s var(--ease);
+      }
+      .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 32px var(--primary-glow);
+        background: linear-gradient(135deg, var(--primary-hover), var(--primary));
+      }
+      .btn-submit:hover::before { 
+        transform: translateX(100%); 
+      }
+      .btn-submit:active { 
+        transform: translateY(0); 
+      }
+
+      /* ===== RESULTS ===== */
+      #result { margin-top: 2rem; }
+      #result.hidden { display: none; }
+      .result-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+      .result-badge {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        padding: 0.4rem 1rem; border-radius: 999px;
+        font-weight: 600; font-size: 0.85rem;
+      }
+      .badge-loading { background: rgba(251,191,36,0.15); color: var(--warning); border: 1px solid rgba(251,191,36,0.3); }
+      .badge-success { background: rgba(52,211,153,0.15); color: var(--success); border: 1px solid rgba(52,211,153,0.3); }
+      .badge-error { background: rgba(248,113,113,0.15); color: var(--error); border: 1px solid rgba(248,113,113,0.3); }
+      .result-text { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 1.05rem; }
+      .result-info {
+        display: flex; flex-direction: column; gap: 0.4rem;
+        padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+        background: var(--bg-elevated);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+      }
+      .result-info strong { color: var(--text); font-size: 1.1rem; }
+      .result-info span { color: var(--text-muted); font-size: 0.95rem; }
+      .result-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+      .action-btn {
+        padding: 0.9rem 1.75rem; 
+        border-radius: var(--radius-sm);
+        font-weight: 600; 
+        text-decoration: none; 
+        cursor: pointer;
+        transition: all 0.3s var(--ease);
+        border: 1.5px solid var(--border);
+        display: inline-flex; 
+        align-items: center; 
+        gap: 0.6rem;
+        font-size: 0.95rem;
+      }
+      .action-btn.primary {
+        background: var(--primary); 
+        color: white; 
+        border-color: transparent;
+        box-shadow: 0 4px 15px var(--primary-glow);
+      }
+      .action-btn.primary:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px var(--primary-glow);
+      }
+      .action-btn.secondary {
+        background: var(--bg-elevated); 
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .action-btn.secondary:hover { 
+        background: rgba(255,255,255,0.1); 
+        border-color: rgba(255,255,255,0.2);
+      }
+      .action-btn.ghost { 
+        background: transparent; 
+        border-color: transparent; 
+        color: var(--text-muted); 
+      }
+      .action-btn.ghost:hover { 
+        color: var(--text); 
+      }
+      .result-log {
+        border: 1px solid var(--border); 
+        border-radius: var(--radius-md);
+        overflow: hidden; 
+        background: rgba(0,0,0,0.3);
+      }
+      .result-log summary {
+        padding: 1rem 1.25rem; 
+        cursor: pointer;
+        font-weight: 600; 
+        color: var(--text-muted); 
+        user-select: none;
+        transition: all 0.2s;
+        background: var(--bg-elevated);
+      }
+      .result-log summary:hover { 
+        background: rgba(255,255,255,0.05);
+        color: var(--text);
+      }
+      .result-log pre {
+        padding: 1.25rem; 
+        margin: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85rem; 
+        color: var(--text-muted);
+        overflow-x: auto; 
+        border-top: 1px solid var(--border);
+      }
+      .error .result-text { color: var(--error); }
+
+      /* ===== TELEGRAM LINK ===== */
+      .telegram-section {
+        margin-top: 2.5rem;
+        text-align: center;
+        padding: 1.5rem;
+        background: var(--bg-elevated);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+      }
+      .telegram-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 2rem;
+        background: linear-gradient(135deg, #0088cc, #0099dd);
+        color: white;
+        text-decoration: none;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s var(--ease);
+        box-shadow: 0 4px 15px rgba(0, 136, 204, 0.3);
+      }
+      .telegram-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 136, 204, 0.4);
+        background: linear-gradient(135deg, #0099dd, #00aadd);
+      }
+      .telegram-link svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+      }
+
+      /* ===== FOCUS & SELECTION ===== */
+      ::selection { background: var(--primary-glow); color: var(--text); }
+      :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .step-row { flex-direction: column; }
+        .step-left { 
+          flex-direction: row; 
+          width: 100%;
+          gap: 1rem;
+          margin-bottom: 1rem;
+          padding-top: 0;
+        }
+        .step-left::after { display: none; }
+        .step-number-circle { flex-shrink: 0; }
+        .step-content { padding-left: 0; }
+        .result-actions { flex-direction: column; }
+        .action-btn { width: 100%; justify-content: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===== ANIMATED BACKGROUND ===== -->
+    <div class="bg-layer">
+      <div class="bg-grid"></div>
+      <div class="bg-blob blob-1"></div>
+      <div class="bg-blob blob-2"></div>
+      <div class="bg-blob blob-3"></div>
+      <div class="particles" id="particles"></div>
+    </div>
+
+    <!-- Splash -->
+    <div class="splash splash--hold" id="splashScreen" aria-hidden="true">
+      <div class="loader-core">
+        <span class="loader-ring"></span>
+        <img class="loader-logo" src="/assets/logo.png" alt="Logo" />
+      </div>
+    </div>
+
+    <!-- App -->
+    <div class="app-content" id="appContent">
+      <main class="container">
+        <header class="hero">
+          <h1>Подпись .IPA</h1>
+          <p class="subtitle">
+            Выберите готовый IPA или загрузите свой файл, затем добавьте .p12 и .mobileprovision
+          </p>
+        </header>
+
+        <form id="signForm" class="card upload-card">
+          
+          <!-- Presets Section with Darker Hint -->
+          <section id="presetSection" class="preset-section">
+            <button type="button" id="presetToggle" class="preset-toggle" aria-expanded="false">
+              <span class="preset-toggle-left">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16"></path>
+                  <path d="M4 12h16"></path>
+                  <path d="M4 17h10"></path>
+                </svg>
+                <span class="preset-toggle-title">Загруженные файлы</span>
+              </span>
+              <svg class="preset-toggle-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </button>
+            <div class="preset-panel" id="presetPanel">
+              <div id="presetButtons" class="preset-buttons"></div>
+            </div>
+          </section>
+
+          <!-- ===== ШАГ 1: СВОЙ IPA ===== -->
+          <div class="step-row">
+            <div class="step-left">
+              <div class="step-number-circle">1</div>
+            </div>
+            <div class="step-content">
+              <header class="step-header">
+                <h2>Загрузи свой IPA:</h2>
+                <span class="step-tag">Обязательно</span>
+              </header>
+              <label class="upload-zone" id="ipaDropZone">
+                <input type="file" id="ipaInput" name="ipa" accept=".ipa" class="file-hidden" />
+                <div class="upload-zone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 16V5"></path>
+                    <polyline points="7.5 10 12 5 16.5 10"></polyline>
+                    <path d="M4 18h16"></path>
+                  </svg>
+                </div>
+                <div class="upload-zone-label">Перетащите IPA сюда или нажмите для выбора</div>
+                <div class="upload-zone-hint">Если выбран готовый IPA выше, этот шаг можно пропустить</div>
+                <span class="upload-zone-ext">.ipa</span>
+                <div class="upload-zone-name" id="ipaFileName">Файл не выбран</div>
+              </label>
+            </div>
+          </div>
+
+          <!-- ===== ШАГ 2: Сертификат и профиль ===== -->
+          <div class="step-row">
+            <div class="step-left">
+              <div class="step-number-circle">2</div>
+            </div>
+            <div class="step-content">
+              <header class="step-header">
+                <h2>Загрузи .p12 и .mobileprovision:</h2>
+                <span class="step-tag">Обязательно</span>
+              </header>
+              <div class="compact-grid">
+                <div class="compact-step">
+                  <div class="upload-zone">
+                    <input type="file" id="certInput" name="certificate" accept=".p12,.pfx" required class="file-hidden" />
+                    <div class="upload-zone-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                        <path d="M8 10V8a4 4 0 118 0v2"></path>
+                      </svg>
+                    </div>
+                    <div class="upload-zone-label">P12</div>
+                    <span class="upload-zone-ext">.p12</span>
+                    <div class="upload-zone-name" id="certFileName">Файл не выбран</div>
+                    <button type="button" class="btn-select" id="certBtn">Выбрать файл</button>
+                  </div>
+                </div>
+                <div class="compact-step">
+                  <div class="upload-zone">
+                    <input type="file" id="profileInput" name="profile" accept=".mobileprovision" required class="file-hidden" />
+                    <div class="upload-zone-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M12 5v14"></path>
+                        <path d="M5 12h14"></path>
+                        <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                      </svg>
+                    </div>
+                    <div class="upload-zone-label">MobileProvision</div>
+                    <span class="upload-zone-ext">.mobileprovision</span>
+                    <div class="upload-zone-name" id="profileFileName">Файл не выбран</div>
+                    <button type="button" class="btn-select" id="profileBtn">Выбрать файл</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== ШАГ 3: ПАРОЛЬ P12 ===== -->
+          <div class="step-row step-row--final">
+            <div class="step-left">
+              <div class="step-number-circle">3</div>
+            </div>
+            <div class="step-content">
+              <header class="step-header">
+                <h2>Пароль от .p12:</h2>
+                <span class="step-tag">Обязательно</span>
+              </header>
+              <div class="password-wrapper">
+                <input type="password" id="certPasswordInput" name="certPassword" placeholder="Введите пароль сертификата (если есть)" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== КНОПКА ПОДПИСАТЬ ===== -->
+          <div class="submit-section">
+            <input type="hidden" name="presetId" id="presetIdInput" value="" />
+            <button type="submit" class="btn-submit">Подписать IPA</button>
+          </div>
+        </form>
+
+        <!-- ===== РЕЗУЛЬТАТЫ ===== -->
+        <section id="result" class="card hidden"></section>
+
+        <!-- ===== TELEGRAM ===== -->
+        <div class="telegram-section">
+          <a href="https://t.me/+7S9Ix98QidZlNjJi" target="_blank" rel="noopener" class="telegram-link">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+            Telegram-канал
+          </a>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // ===== ГЕНЕРАЦИЯ ЧАСТИЦ =====
+      (function initParticles() {
+        const container = document.getElementById('particles');
+        if (!container) return;
+        const count = 30;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          p.className = 'particle';
+          p.style.left = Math.random() * 100 + '%';
+          p.style.animationDuration = (10 + Math.random() * 15) + 's';
+          p.style.animationDelay = (-Math.random() * 25) + 's';
+          p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+          container.appendChild(p);
+        }
+      })();
+
+      // ===== ЛОГИКА ПРИЛОЖЕНИЯ =====
+      const splashScreen = document.getElementById("splashScreen");
+      const appContent = document.getElementById("appContent");
+      const form = document.getElementById("signForm");
+      const result = document.getElementById("result");
+      const ipaInput = document.getElementById("ipaInput");
+      const ipaFileName = document.getElementById("ipaFileName");
+      const ipaDropZone = document.getElementById("ipaDropZone");
+      const certInput = document.getElementById("certInput");
+      const certBtn = document.getElementById("certBtn");
+      const certFileName = document.getElementById("certFileName");
+      const profileInput = document.getElementById("profileInput");
+      const profileBtn = document.getElementById("profileBtn");
+      const profileFileName = document.getElementById("profileFileName");
+      const presetSection = document.getElementById("presetSection");
+      const presetToggle = document.getElementById("presetToggle");
+      const presetButtons = document.getElementById("presetButtons");
+      const presetIdInput = document.getElementById("presetIdInput");
+      let selectedPresetId = "";
+      let cachedPresets = [];
+
+      function startSplashIntro() {
+        if (splashScreen) splashScreen.classList.remove("splash--hold");
+        if (appContent) setTimeout(() => appContent.classList.add("is-visible"), 590);
+        if (splashScreen) setTimeout(() => splashScreen.remove(), 920);
+      }
+      window.addEventListener("load", startSplashIntro);
+
+      function setResult(html, isError = false) {
+        result.classList.remove("hidden");
+        result.classList.toggle("error", isError);
+        result.innerHTML = html;
+        setTimeout(() => result.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      }
+
+      function renderLoadingResult() {
+        setResult(`
+          <div class="result-head">
+            <div class="result-badge badge-loading">⏳ В обработке</div>
+            <h3>Подпись запущена</h3>
+          </div>
+          <p class="result-text">Подождите 10-40 секунд, формируем подписанный IPA...</p>
+        `);
+      }
+
+      function renderErrorResult(payload, networkErrorText = "") {
+        const errorText = escapeHtml(payload?.error || networkErrorText || "Неизвестная ошибка");
+        const logText = payload?.log ? escapeHtml(payload.log) : "";
+        setResult(
+          `
+            <div class="result-head">
+              <div class="result-badge badge-error">✕ Ошибка</div>
+              <h3>Не удалось подписать IPA</h3>
+            </div>
+            <p class="result-text">${errorText}</p>
+            <div class="result-actions">
+              <button type="button" class="action-btn secondary" data-action="retry">↻ Попробовать снова</button>
+              <button type="button" class="action-btn ghost" data-action="clear">Скрыть</button>
+            </div>
+            ${logText ? `<details class="result-log"><summary>Технический лог</summary><pre>${logText}</pre></details>` : ""}
+          `, true
+        );
+      }
+
+      function renderSuccessResult(payload) {
+        setResult(`
+          <div class="result-head">
+            <div class="result-badge badge-success">✓ Успешно</div>
+            <h3>Приложение подписано</h3>
+          </div>
+          <p class="result-info">
+            <strong>${escapeHtml(payload.detectedAppName || "Без названия")}</strong>
+            <span>Bundle ID: ${escapeHtml(payload.detectedBundleId || "-")}</span>
+            <span>Версия: ${escapeHtml(payload.detectedVersion || "-")}</span>
+          </p>
+          <div class="result-actions">
+            <a class="action-btn primary" href="${payload.installUrl}" target="_blank" rel="noopener">📱 Установить на iPhone</a>
+            <a class="action-btn secondary" href="${payload.downloadUrl}" target="_blank" rel="noopener">⬇ Скачать IPA</a>
+          </div>
+          <details class="result-log">
+            <summary>Лог zsign</summary>
+            <pre>${escapeHtml(payload.zsignOutput || "Пусто")}</pre>
+          </details>
+        `);
+      }
+
+      function renderPresetOptions(presets) {
+        cachedPresets = Array.isArray(presets) ? presets : [];
+        if (!cachedPresets.length) {
+          presetButtons.innerHTML = "";
+          selectedPresetId = "";
+          presetIdInput.value = "";
+          presetSection.classList.remove("open");
+          presetToggle.setAttribute("aria-expanded", "false");
+          return;
+        }
+        const buttons = [];
+        for (const item of cachedPresets) {
+          const name = escapeHtml(item.title || item.id);
+          const version = escapeHtml(item.version || "-");
+          buttons.push(
+            `<button type="button" class="preset-btn" data-preset-id="${escapeHtml(item.id)}">${name} (${version})</button>`
+          );
+        }
+        presetButtons.innerHTML = buttons.join("");
+        if (selectedPresetId) {
+          const stillExists = cachedPresets.some((item) => item.id === selectedPresetId);
+          if (!stillExists) {
+            selectedPresetId = "";
+            presetIdInput.value = "";
+          }
+        }
+      }
+
+      function updateIpaFileName(file) {
+        ipaFileName.textContent = file ? file.name : "Файл не выбран";
+      }
+
+      async function loadPresets() {
+        try {
+          const response = await fetch("/api/presets");
+          const payload = await response.json();
+          if (!response.ok) {
+            presetButtons.innerHTML = "";
+            return;
+          }
+          renderPresetOptions(payload.presets || []);
+        } catch (_err) {
+          presetButtons.innerHTML = "";
+        }
+      }
+
+      function bindFileInput(input, button, output) {
+        button.addEventListener("click", () => input.click());
+        input.addEventListener("change", () => {
+          output.textContent = input.files[0] ? input.files[0].name : "Файл не выбран";
+        });
+      }
+      bindFileInput(certInput, certBtn, certFileName);
+      bindFileInput(profileInput, profileBtn, profileFileName);
+      presetToggle.addEventListener("click", () => {
+        const willOpen = !presetSection.classList.contains("open");
+        presetSection.classList.toggle("open", willOpen);
+        presetToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      ipaInput.addEventListener("change", () => {
+        updateIpaFileName(ipaInput.files[0]);
+        if (ipaInput.files[0]) {
+          selectedPresetId = "";
+          presetIdInput.value = "";
+          for (const button of presetButtons.querySelectorAll(".preset-btn")) {
+            button.classList.remove("active");
+          }
+        }
+      });
+      presetButtons.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-preset-id]");
+        if (!target) return;
+        selectedPresetId = target.dataset.presetId;
+        presetIdInput.value = selectedPresetId;
+        if (!selectedPresetId) return;
+        ipaInput.value = "";
+        updateIpaFileName(null);
+        for (const button of presetButtons.querySelectorAll(".preset-btn")) {
+          button.classList.toggle("active", button.dataset.presetId === selectedPresetId);
+        }
+        presetSection.classList.remove("open");
+        presetToggle.setAttribute("aria-expanded", "false");
+      });
+      loadPresets();
+
+      ipaDropZone.addEventListener("dragover", (e) => { e.preventDefault(); ipaDropZone.classList.add("dragover"); });
+      ipaDropZone.addEventListener("dragleave", () => ipaDropZone.classList.remove("dragover"));
+      ipaDropZone.addEventListener("drop", (e) => {
+        e.preventDefault(); ipaDropZone.classList.remove("dragover");
+        if (!e.dataTransfer.files.length) return;
+        const file = e.dataTransfer.files[0];
+        if (!file.name.toLowerCase().endsWith(".ipa")) return;
+        const dt = new DataTransfer(); dt.items.add(file); ipaInput.files = dt.files;
+        updateIpaFileName(file);
+        selectedPresetId = "";
+        presetIdInput.value = "";
+        for (const button of presetButtons.querySelectorAll(".preset-btn")) {
+          button.classList.remove("active");
+        }
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault(); renderLoadingResult();
+        if (!selectedPresetId && !ipaInput.files[0]) {
+          renderErrorResult({ error: "Выберите готовый IPA или загрузите свой .ipa файл." });
+          return;
+        }
+        const data = new FormData(form);
+        try {
+          const response = await fetch("/api/sign", { method: "POST", body: data });
+          const payload = await response.json();
+          if (!response.ok) { renderErrorResult(payload); return; }
+          renderSuccessResult(payload);
+        } catch (error) { renderErrorResult({}, error.message); }
+      });
+
+      result.addEventListener("click", async (e) => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        if (target.dataset.action === "retry") form.requestSubmit();
+        if (target.dataset.action === "clear") { result.classList.add("hidden"); result.innerHTML = ""; }
+      });
+    </script>
+  </body>
+</html>
