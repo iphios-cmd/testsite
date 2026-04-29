@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SignReveng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <link rel="preload" href="/static/fonts/SSFBreakthrough.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       @font-face {
@@ -36,8 +39,10 @@
         --radius: 20px;
         --radius-md: 16px;
         --radius-sm: 12px;
-        --font: "Actay Wide", -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", Roboto, sans-serif;
+        --font: "Nunito", -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", Roboto, sans-serif;
         --ease: cubic-bezier(0.4, 0, 0.2, 1);
+        --cursor-x: 50vw;
+        --top-glow-opacity: 0.34;
       }
 
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -66,6 +71,72 @@
           linear-gradient(rgba(70,175,230,0.05) 1px, transparent 1px),
           linear-gradient(90deg, rgba(70,175,230,0.05) 1px, transparent 1px);
         background-size: 60px 60px;
+      }
+
+      .bg-top-glow {
+        position: absolute;
+        top: -190px;
+        left: 0;
+        width: 100%;
+        height: 460px;
+        pointer-events: none;
+        opacity: var(--top-glow-opacity);
+        transition: opacity 140ms linear;
+        background-image:
+          radial-gradient(
+            300px 430px at var(--cursor-x) -5px,
+            rgba(218, 228, 255, 0.24) 0%,
+            rgba(154, 180, 255, 0.14) 36%,
+            rgba(90, 125, 210, 0.07) 58%,
+            rgba(30, 48, 96, 0.03) 72%,
+            transparent 100%
+          ),
+          linear-gradient(
+            90deg,
+            rgba(25, 38, 76, 0.10) 0%,
+            rgba(12, 20, 42, 0.04) 16%,
+            transparent 26%,
+            transparent 74%,
+            rgba(12, 20, 42, 0.04) 84%,
+            rgba(25, 38, 76, 0.10) 100%
+          );
+        filter: blur(18px);
+        mix-blend-mode: screen;
+      }
+
+      .bg-top-glow::before,
+      .bg-top-glow::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .bg-top-glow::before {
+        background:
+          linear-gradient(
+            82deg,
+            transparent 38%,
+            rgba(75, 108, 196, 0.07) 46%,
+            transparent 57%
+          ),
+          linear-gradient(
+            98deg,
+            transparent 43%,
+            rgba(75, 108, 196, 0.07) 54%,
+            transparent 62%
+          );
+        filter: blur(24px);
+        opacity: .85;
+      }
+
+      .bg-top-glow::after {
+        background: linear-gradient(
+          to bottom,
+          rgba(4, 7, 14, 0.00) 0%,
+          rgba(4, 7, 14, 0.32) 58%,
+          rgba(4, 7, 14, 0.72) 100%
+        );
       }
 
       .bg-blob {
@@ -153,16 +224,50 @@
       .app-content.is-visible { opacity: 1; transform: translateY(0); }
       .container { width: 100%; max-width: 760px; margin: 0 auto; }
 
-      /* ===== HERO ===== */
-      .hero { text-align: center; margin-bottom: 2.5rem; }
-      
-      .hero h1 {
-        font-size: clamp(2.2rem, 6vw, 3rem);
-        font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
-        color: var(--text);
-        margin-bottom: 0.9rem;
+      /* ===== TOP NAV ===== */
+      .hero {
+        margin-bottom: 2rem;
+        text-align: center;
       }
-      .subtitle { color: var(--text-muted); font-size: clamp(1rem, 2.5vw, 1.1rem); max-width: 500px; margin: 0 auto; line-height: 1.6; }
+      .hero-title {
+        margin: 0;
+        font-size: clamp(2rem, 4.6vw, 2.6rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.08;
+        color: #e9f4ff;
+        text-shadow:
+          0 8px 24px rgba(5, 12, 28, 0.45),
+          0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      .progress-wrap {
+        margin-top: 0.7rem;
+      }
+      .progress-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+      }
+      .progress-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.08);
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #3ca6de, #65d4ff, #9be8ff);
+        box-shadow: 0 0 14px rgba(101,212,255,0.55);
+        transition: width 0.35s var(--ease);
+      }
 
       /* ===== MAIN CARD ===== */
       .card {
@@ -178,6 +283,7 @@
       /* Preset Section */
       .preset-section {
         margin-bottom: 2.4rem;
+        position: relative;
       }
       .preset-toggle {
         width: 100%;
@@ -185,17 +291,28 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.7rem;
-        padding: 0.95rem 1rem;
+        padding: 1rem 1.1rem;
         border-radius: var(--radius-md);
-        border: 1px solid rgba(70,175,230,0.25);
-        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(70,175,230,0.38);
+        background:
+          linear-gradient(140deg, rgba(70,175,230,0.16), rgba(70,175,230,0.04)),
+          rgba(0, 0, 0, 0.22);
         color: var(--text);
         cursor: pointer;
         transition: all 0.2s var(--ease);
+        box-shadow: 0 8px 28px rgba(9, 19, 41, 0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+      }
+      .preset-toggle:focus-visible {
+        outline: 2px solid rgba(70,175,230,0.85);
+        outline-offset: 2px;
       }
       .preset-toggle:hover {
-        border-color: rgba(70,175,230,0.5);
-        background: rgba(70,175,230,0.08);
+        border-color: rgba(70,175,230,0.68);
+        background:
+          linear-gradient(140deg, rgba(70,175,230,0.24), rgba(70,175,230,0.07)),
+          rgba(0, 0, 0, 0.2);
+        transform: translateY(-1px);
+        box-shadow: 0 12px 30px rgba(70,175,230,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
       }
       .preset-toggle-left {
         display: inline-flex;
@@ -218,46 +335,57 @@
       .preset-toggle-arrow {
         width: 16px;
         height: 16px;
-        transition: transform 0.2s var(--ease);
+        transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+        opacity: 0.85;
       }
       .preset-panel {
         max-height: 0;
         overflow: hidden;
         opacity: 0;
-        transition: max-height 0.25s var(--ease), opacity 0.2s var(--ease);
+        transition: max-height 0.28s var(--ease), opacity 0.2s var(--ease), margin-top 0.2s var(--ease);
       }
       .preset-section.open .preset-panel {
-        max-height: 260px;
+        max-height: 320px;
         opacity: 1;
-        margin-top: 0.7rem;
+        margin-top: 0.8rem;
       }
       .preset-section.open .preset-toggle-arrow {
         transform: rotate(180deg);
+        opacity: 1;
       }
       .preset-buttons {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.6rem;
+        gap: 0.65rem;
+        padding: 0.9rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(70,175,230,0.2);
+        background: linear-gradient(160deg, rgba(70,175,230,0.08), rgba(9, 13, 25, 0.4));
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
       }
       .preset-btn {
         border: 1px solid rgba(70,175,230,0.28);
-        background: rgba(255,255,255,0.02);
+        background: linear-gradient(140deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
         color: var(--text);
         border-radius: 999px;
-        padding: 0.5rem 0.9rem;
+        padding: 0.52rem 0.95rem;
         font-size: 0.86rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
         cursor: pointer;
         transition: all 0.2s var(--ease);
       }
       .preset-btn:hover {
-        border-color: rgba(70,175,230,0.6);
-        background: rgba(70,175,230,0.14);
+        border-color: rgba(70,175,230,0.72);
+        background: linear-gradient(140deg, rgba(70,175,230,0.26), rgba(70,175,230,0.1));
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(70,175,230,0.2);
       }
       .preset-btn.active {
         color: #fff;
-        background: rgba(70,175,230,0.26);
-        border-color: rgba(70,175,230,0.65);
-        box-shadow: 0 0 0 1px rgba(70,175,230,0.15) inset;
+        background: linear-gradient(135deg, rgba(70,175,230,0.52), rgba(58,155,213,0.45));
+        border-color: rgba(116,210,255,0.9);
+        box-shadow: 0 0 0 1px rgba(70,175,230,0.22) inset, 0 8px 18px rgba(70,175,230,0.24);
       }
 
       /* ===== STEPS LAYOUT ===== */
@@ -548,14 +676,51 @@
       .badge-error { background: rgba(248,113,113,0.15); color: var(--error); border: 1px solid rgba(248,113,113,0.3); }
       .result-text { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 1.05rem; }
       .result-info {
-        display: flex; flex-direction: column; gap: 0.4rem;
-        padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
-        background: var(--bg-elevated);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        padding: 1.1rem 1.2rem 1.2rem;
+        margin-bottom: 1.5rem;
+        background:
+          linear-gradient(160deg, rgba(18, 31, 56, 0.9), rgba(13, 24, 45, 0.82)),
+          radial-gradient(380px 110px at 0% -40%, rgba(70,175,230,0.22), transparent 70%);
         border-radius: var(--radius-md);
-        border: 1px solid var(--border);
+        border: 1px solid rgba(116, 184, 235, 0.24);
+        box-shadow: 0 14px 30px rgba(5, 12, 26, 0.35), inset 0 1px 0 rgba(255,255,255,0.05);
       }
-      .result-info strong { color: var(--text); font-size: 1.1rem; }
-      .result-info span { color: var(--text-muted); font-size: 0.95rem; }
+      .result-app-name {
+        color: #f1f7ff;
+        font-size: 1.24rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+      }
+      .result-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+      }
+      .result-meta-item {
+        padding: 0.68rem 0.78rem;
+        border-radius: 12px;
+        background: rgba(70,175,230,0.08);
+        border: 1px solid rgba(70,175,230,0.22);
+      }
+      .result-meta-label {
+        display: block;
+        color: #8fb3dd;
+        font-size: 0.73rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.22rem;
+      }
+      .result-meta-value {
+        color: #d9e8ff;
+        font-size: 0.94rem;
+        font-weight: 600;
+        word-break: break-all;
+      }
       .result-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
       .action-btn {
         padding: 0.9rem 1.75rem; 
@@ -569,6 +734,10 @@
         align-items: center; 
         gap: 0.6rem;
         font-size: 0.95rem;
+      }
+      .action-btn-full {
+        width: 100%;
+        justify-content: center;
       }
       .action-btn.primary {
         background: var(--primary); 
@@ -675,6 +844,9 @@
       }
 
       @media (max-width: 640px) {
+        .result-meta-grid { grid-template-columns: 1fr; }
+        .hero { padding: 0.85rem 0.9rem; }
+        .hero-title { font-size: 1.35rem; }
         .step-row { flex-direction: column; }
         .step-left { 
           flex-direction: row; 
@@ -694,6 +866,7 @@
   <body>
     <!-- ===== ANIMATED BACKGROUND ===== -->
     <div class="bg-layer">
+      <div class="bg-top-glow" aria-hidden="true"></div>
       <div class="bg-grid"></div>
       <div class="bg-blob blob-1"></div>
       <div class="bg-blob blob-2"></div>
@@ -712,13 +885,6 @@
     <!-- App -->
     <div class="app-content" id="appContent">
       <main class="container">
-        <header class="hero">
-          <h1>Подпись .IPA</h1>
-          <p class="subtitle">
-            Выберите готовый IPA или загрузите свой файл, затем добавьте .p12 и .mobileprovision
-          </p>
-        </header>
-
         <form id="signForm" class="card upload-card">
           
           <!-- Presets Section with Darker Hint -->
@@ -869,6 +1035,42 @@
         }
       })();
 
+      // ===== КУРСОРНОЕ СВЕЧЕНИЕ СВЕРХУ =====
+      (function initTopGlow() {
+        const root = document.documentElement;
+        let rafId = 0;
+        let targetX = window.innerWidth * 0.5;
+        let currentX = targetX;
+        let targetOpacity = 0.34;
+        let currentOpacity = targetOpacity;
+
+        function frame() {
+          currentX += (targetX - currentX) * 0.08;
+          currentOpacity += (targetOpacity - currentOpacity) * 0.14;
+          root.style.setProperty("--cursor-x", `${currentX}px`);
+          root.style.setProperty("--top-glow-opacity", `${Math.max(0.12, Math.min(0.42, currentOpacity))}`);
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function onPointerMove(event) {
+          targetX = event.clientX;
+          const normalizedY = Math.max(0, Math.min(1, event.clientY / 250));
+          targetOpacity = 0.40 - normalizedY * 0.30;
+        }
+
+        function onPointerLeave() {
+          targetOpacity = 0.22;
+        }
+
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+        rafId = requestAnimationFrame(frame);
+
+        window.addEventListener("beforeunload", () => {
+          if (rafId) cancelAnimationFrame(rafId);
+        });
+      })();
+
       // ===== ЛОГИКА ПРИЛОЖЕНИЯ =====
       const splashScreen = document.getElementById("splashScreen");
       const appContent = document.getElementById("appContent");
@@ -889,6 +1091,40 @@
       const presetIdInput = document.getElementById("presetIdInput");
       let selectedPresetId = "";
       let cachedPresets = [];
+      let signingProgressTimer = null;
+      let signingProgressValue = 0;
+
+      function clearSigningProgress() {
+        if (signingProgressTimer) {
+          clearInterval(signingProgressTimer);
+          signingProgressTimer = null;
+        }
+      }
+
+      function setSigningProgress(value) {
+        const clamped = Math.max(0, Math.min(100, Math.round(value)));
+        const bar = document.getElementById("signProgressBar");
+        const valueLabel = document.getElementById("signProgressValue");
+        if (bar) bar.style.width = `${clamped}%`;
+        if (valueLabel) valueLabel.textContent = `${clamped}%`;
+      }
+
+      function startSigningProgress() {
+        clearSigningProgress();
+        signingProgressValue = 8;
+        setSigningProgress(signingProgressValue);
+        signingProgressTimer = setInterval(() => {
+          const step = signingProgressValue < 55 ? 6 : signingProgressValue < 80 ? 3 : 1;
+          signingProgressValue = Math.min(92, signingProgressValue + step);
+          setSigningProgress(signingProgressValue);
+        }, 450);
+      }
+
+      function finishSigningProgress() {
+        signingProgressValue = 100;
+        setSigningProgress(100);
+        setTimeout(clearSigningProgress, 250);
+      }
 
       function startSplashIntro() {
         if (splashScreen) splashScreen.classList.remove("splash--hold");
@@ -917,10 +1153,21 @@
             <h3>Подпись запущена</h3>
           </div>
           <p class="result-text">Подождите 10-40 секунд, формируем подписанный IPA...</p>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Прогресс подписи</span>
+              <span id="signProgressValue">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="signProgressBar"></div>
+            </div>
+          </div>
         `);
+        startSigningProgress();
       }
 
       function renderErrorResult(payload, networkErrorText = "") {
+        finishSigningProgress();
         const errorText = escapeHtml(payload?.error || networkErrorText || "Неизвестная ошибка");
         const logText = payload?.log ? escapeHtml(payload.log) : "";
         setResult(
@@ -940,19 +1187,27 @@
       }
 
       function renderSuccessResult(payload) {
+        finishSigningProgress();
         setResult(`
           <div class="result-head">
             <div class="result-badge badge-success">✓ Успешно</div>
             <h3>Приложение подписано</h3>
           </div>
-          <p class="result-info">
-            <strong>${escapeHtml(payload.detectedAppName || "Без названия")}</strong>
-            <span>Bundle ID: ${escapeHtml(payload.detectedBundleId || "-")}</span>
-            <span>Версия: ${escapeHtml(payload.detectedVersion || "-")}</span>
-          </p>
+          <div class="result-info">
+            <div class="result-app-name">${escapeHtml(payload.detectedAppName || "Без названия")}</div>
+            <div class="result-meta-grid">
+              <div class="result-meta-item">
+                <span class="result-meta-label">Bundle ID</span>
+                <span class="result-meta-value">${escapeHtml(payload.detectedBundleId || "-")}</span>
+              </div>
+              <div class="result-meta-item">
+                <span class="result-meta-label">Версия</span>
+                <span class="result-meta-value">${escapeHtml(payload.detectedVersion || "-")}</span>
+              </div>
+            </div>
+          </div>
           <div class="result-actions">
-            <a class="action-btn primary" href="${payload.installUrl}" target="_blank" rel="noopener">📱 Установить на iPhone</a>
-            <a class="action-btn secondary" href="${payload.downloadUrl}" target="_blank" rel="noopener">⬇ Скачать IPA</a>
+            <a class="action-btn primary action-btn-full" href="${payload.installUrl}" target="_blank" rel="noopener">📱 Установить на iPhone</a>
           </div>
           <details class="result-log">
             <summary>Лог zsign</summary>
